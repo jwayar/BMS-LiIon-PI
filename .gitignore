@@ -11,3 +11,4 @@
 # Archivos temporales
 *.log
 *.tmp
+venv/

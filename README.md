@@ -2,29 +2,29 @@
 
 Proyecto Integrador — Ingeniería Electrónica
 FCEFyN, Universidad Nacional de Córdoba
-**Autor:** Joel Wayar | **Director:** Sergio Aguero
+**Autor:** Joel Wayar | **Director:** Ing. Adrián Claudio Agüero
 
 ---
 
 ## Descripción
 
-Diseño, implementación y evaluación de un Sistema de Gestión de Baterías (BMS) a medida para un pack de 10 celdas Li-ion 18650 en serie (36V nominal). El sistema monitoriza voltajes, corriente y temperatura, ejecuta balanceo pasivo de celdas y estima el estado de carga (SOC) en tiempo real.
+Diseño, implementación y evaluación de un Sistema de Gestión de Baterías (BMS) a medida de topología modular modificada para celdas de Ión-Litio 18650 (pack de hasta 10 celdas en serie). El sistema garantiza la operación dentro del Área de Operación Segura (SOA), monitorizando tensiones individuales, corriente y temperatura, ejecutando balanceo pasivo y estimando el estado de carga (SOC).
 
 ---
 
 ## Arquitectura
 
-- **Microcontrolador:** PIC16F877A (por ahora)
-- **Medición de celdas:** MUX analógico 16:1 + circuito de acondicionamiento
-- **Balanceo:** Pasivo por derivación (~100mA por celda)
-- **Potencia:** MOSFETs back-to-back para control CH/DCH
-- **Comunicación:** UART → USB (CP2102) → App (Python) en PC
+- **Control:** Microcontrolador familia PIC + CPLD (expansión de puertos I/O y lógica de balanceo)
+- **Medición de celdas:** Multiplexores analógicos + amplificadores diferenciales + aislamiento galvánico → ADC externo de precisión
+- **Balanceo:** Pasivo por derivación (~100 mA por celda) mediante Photo-MOSFETs independientes
+- **Potencia:** Interruptores bidireccionales con MOSFETs canal N en antiserie (CH/DCH) + medición de corriente por sensor de efecto Hall (y/o shunt)
+- **Comunicación:** Bus de datos maestro/esclavo + enlace UART → USB hacia aplicación de prueba en PC
 
 ---
 
 ## Estado del proyecto
 
-🟡 **En curso** — Milestone actual: *M1* Investigación y especificaciones
+**En curso** — Milestone actual: *M1 — SOA y documentación inicial* (ver [Planning.xlsx](docs/memoria/sat/Planning.xlsx) y [Wayar_SAT-V1.2.pdf](docs/memoria/sat/Wayar_SAT-V1.2.pdf))
 
 ---
 
@@ -58,7 +58,7 @@ BMS-LiIon-PI/
 
 ---
 
-## 🚀 Setup del proyecto
+## Setup del proyecto
 
 ### 1. Clonar el repositorio
 
@@ -106,7 +106,7 @@ GITHUB_OWNER=tu_usuario
 GITHUB_REPO=BMS-LiIon-PI
 ```
 
-> ⚠️ **Importante:** El `.env` debe estar incluido en `.gitignore`.
+> **Importante:** El `.env` debe estar incluido en `.gitignore`.
 
 **Cómo obtener el token:**
 1. GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic)
@@ -117,13 +117,13 @@ GITHUB_REPO=BMS-LiIon-PI
 Ejecutar el script de automatización:
 
 ```bash
-python scripts/create-github-project.py
+python scripts/create-git-project.py
 ```
 
 **Este script crea automáticamente:**
-- ✅ 6 Milestones (uno por mes, con fechas de entrega)
-- ✅ 46 Issues distribuidos según cada milestone
-- ✅ Issues etiquetados como "task"
+- 6 Milestones mensuales (`M1` a `M6`, alineados al Gantt del SAT)
+- 6 Labels por etapa (`1-soa` a `6-documentacion`) + etiqueta `task`
+- 42 Issues granulares prefijadas según la planificación (`1.1` a `6.2`)
 
 ### 6. Verificar en GitHub
 
@@ -135,45 +135,47 @@ https://github.com/tu-usuario/BMS-LiIon-PI/milestones
 
 ---
 
-## 📦 Scripts disponibles
+## Scripts disponibles
 
 | Script | Ubicación | Función |
 |--------|-----------|---------|
 | `create-files.py` | `/scripts/` | Crea estructura de carpetas y archivos vacíos |
-| `create-github-project.py` | `/scripts/` | Crea milestones e issues en GitHub automáticamente |
+| `create-git-project.py` | `/scripts/` | Crea labels, milestones e issues en GitHub según el Gantt del SAT |
 
 ---
 
-## 🛠️ Tecnologías utilizadas
+## Tecnologías utilizadas
 
-- **Hardware:** KiCad, PIC16F877A, MUX CD4067, MOSFETs, INA219, DS18B20
-- **Firmware:** MPLAB XC8, C
-- **Software PC:** Python, pyserial, matplotlib, tkinter
-- **Gestión:** GitHub (milestones, issues, proyectos)
-
----
-
-## 📅 Cronograma (Milestones)
-
-- **M1** — Investigación y especificaciones (mes 1)
-- **M2** — Diseño de hardware (mes 2)
-- **M3** — PCB y fabricación (mes 3)
-- **M4** — Firmware (mes 4)
-- **M5** — App PC y pruebas (mes 5)
-- **M6** — Documentación y entrega (mes 6)
+- **Hardware:** OrCAD Academic / Altium Designer / KiCad, PIC (Microchip), CPLD (Altera), MUX analógicos, ADC externo aislado, Photo-MOSFETs, MOSFETs canal N, Sensor de efecto Hall
+- **Firmware:** MPLAB (C) y herramientas HDL para CPLD
+- **Software PC:** Python (`pyserial`, `matplotlib`)
+- **Gestión:** GitHub (milestones, labels e issues alineados al Gantt)
 
 ---
 
-## 👨‍💻 Autor
+## Cronograma (Milestones y Planning)
+
+| Milestone | Ventana | Tareas de planning (`Planning.xlsx`) |
+|-----------|---------|--------------------------------------|
+| **M1 — SOA y documentación inicial** | Mes 1 (dic 2026 – ene 2027) | `1.1` Límites SOA y Topologías · inicio `6.1` Memoria y documentación inicial |
+| **M2 — Diseño de hardware y simulación** | Mes 2 (ene – feb 2027) | `2.1` Cálculo y selección · `2.2` Esquemático · inicio `2.3` Simulación · cierre `6.1` |
+| **M3 — Diseño de PCBs e inicio firmware** | Mes 3 (feb – mar 2027) | cierre `2.3` · `2.4` Diseño de los PCBs · inicio `3.1` PIC y `3.2` CPLD |
+| **M4 — Firmware (PIC/CPLD) y comunicación** | Mes 4 (mar – abr 2027) | cierre `3.1` PIC y `3.2` CPLD · `3.3` Desarrollo de comunicación UART–PC |
+| **M5 — Fabricación, ensamble e informe** | Mes 5 (abr – may 2027) | `4.1` Fabricación de PCBs y acopio · `4.2` Montaje y ensamble · inicio `6.2` Informe final |
+| **M6 — Pruebas, ensayos y entrega final** | Mes 6 (may – jun 2027) | `5.1` Testeo eléctrico individual · `5.2` Ensayo Carga/Descarga · cierre `6.2` |
+
+---
+
+## Autor
 
 **Joel Wayar**
 Estudiante de Ingeniería Electrónica
 FCEFyN, Universidad Nacional de Córdoba
 
-**Director:** Sergio Aguero
+**Director:** Ing. Adrián Claudio Agüero
 
 ---
 
-## 📄 Licencia
+## Licencia
 
-Este proyecto es de uso académico. Todos los derechos reservados.
+Proyecto es de uso académico.
