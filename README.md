@@ -35,7 +35,10 @@ BMS-LiIon-PI/
 │
 ├── README.md                  # Descripción general del proyecto
 ├── docs/
-│   ├── memoria/               # Capítulos de la memoria final (Markdown)
+│   ├── planning.html          # Gantt interactivo con links a cada issue en GitHub
+│   ├── investigacion/         # Notas técnicas y preguntas/respuestas de estudio
+│   ├── bibliografia/          # Catálogo de referencias y PDFs externos (≤ 5 MB)
+│   ├── memoria/               # SAT y capítulos de la memoria final
 │   ├── datasheets/            # PDFs de componentes clave
 │   └── imagenes/              # Diagramas, fotos del prototipo
 │
@@ -140,7 +143,8 @@ https://github.com/tu-usuario/BMS-LiIon-PI/milestones
 | Script | Ubicación | Función |
 |--------|-----------|---------|
 | `create-files.py` | `/scripts/` | Crea estructura de carpetas y archivos vacíos |
-| `create-git-project.py` | `/scripts/` | Crea labels, milestones e issues en GitHub según el Gantt del SAT |
+| `create-git-project.py` | `/scripts/` | Sincroniza labels, milestones e issues en GitHub según el Gantt del SAT |
+| `build-planning.py` | `/scripts/` | Genera `docs/planning.html` con el Gantt interactivo conectado a GitHub Issues |
 
 ---
 

@@ -40,3 +40,13 @@ Cuando el usuario pida sincronizar el SAT o el Planning desde Drive:
    - Planning `.xlsx`: `gdrive readonly export 1xf5rbMZhGM9UFdj8Oc2D5JRoU1tApbPxgulEOvpcnDk <destino>/Planning.xlsx --format xlsx`
 2. Si `gdrive` corre en sandbox y el repo está fuera del workspace, exportar primero a un directorio temporal permitido y luego copiar a `docs/memoria/sat/`.
 3. Aplicar la regla de versionado de la sección 1 antes de hacer `git commit` y `git push`.
+
+---
+
+## 3. Bibliografía e investigación
+
+- **Notas de estudio / preguntas y respuestas:** guardar en `docs/investigacion/` (prefijo numérico `NN-tema.md`, enlazadas a sus issues y registradas en `docs/investigacion/README.md`).
+- **Referencias en PDF (`docs/bibliografia/`):**
+  - PDFs abiertos de **≤ 5 MB** (criterio práctico `< 4–5 MB`): guardar en `docs/bibliografia/externas/` y catalogar en `docs/bibliografia/README.md`.
+  - PDFs **> 5 MB** o con copyright/privados: subir a Google Drive en `Bibliografias encontradas` (`1nsRDjMNblYPKTNdag0sagnw-EdR8EQ5R`) o `Bibliografia del Director` (`1apP0E4ghH-myuPienlSyI0VoLsd_XWTi`) y agregar solo la referencia y enlace en `docs/bibliografia/README.md`.
+- **Tablero HTML (`docs/planning.html`):** regenerar con `python scripts/build-planning.py` cuando cambie el estado de las issues en GitHub.
