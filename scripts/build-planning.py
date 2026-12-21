@@ -6,6 +6,7 @@ conectado en vivo con los Milestones e Issues reales de GitHub.
 Uso:
     python scripts/build-planning.py
 """
+import glob
 import html
 import json
 import os
@@ -13,7 +14,12 @@ import re
 import sys
 from datetime import datetime
 import requests
-from dotenv import load_dotenv
+
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    def load_dotenv(*_args, **_kwargs):
+        return False
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.abspath(os.path.join(script_dir, ".."))
@@ -23,9 +29,18 @@ TOKEN = os.getenv("GITHUB_TOKEN")
 REPO_OWNER = os.getenv("GITHUB_OWNER")
 REPO_NAME = os.getenv("GITHUB_REPO")
 
+if (not REPO_OWNER or not REPO_NAME) and os.getenv("GITHUB_REPOSITORY"):
+    parts = os.getenv("GITHUB_REPOSITORY").split("/", 1)
+    if len(parts) == 2:
+        REPO_OWNER = REPO_OWNER or parts[0]
+        REPO_NAME = REPO_NAME or parts[1]
+
 if not all([TOKEN, REPO_OWNER, REPO_NAME]):
-    print("❌ Error: Faltan GITHUB_TOKEN, GITHUB_OWNER o GITHUB_REPO en .env")
+    print("❌ Error: Faltan GITHUB_TOKEN, GITHUB_OWNER/GITHUB_REPO o GITHUB_REPOSITORY")
     sys.exit(1)
+
+SAT_DRIVE_DOC_URL = "https://docs.google.com/document/d/1d3bFVIZ1xIuHo6W6WiP6F3gHLOHAh6IrZ04w51kSul0/edit"
+PI_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1mX8gSeTQVnHGIZKC2BCbzNo5IP_uauzk"
 
 HEADERS = {
     "Authorization": f"token {TOKEN}",
@@ -116,6 +131,17 @@ def extract_summary(body):
     return (text[:180] + "…") if len(text) > 180 else text
 
 
+def detect_latest_sat_pdf():
+    sat_dir = os.path.join(project_root, "docs", "memoria", "sat")
+    candidates = sorted(glob.glob(os.path.join(sat_dir, "Wayar_SAT-*.pdf")))
+    if not candidates:
+        return "./memoria/sat/Wayar_SAT-V1.2.pdf", "SAT PDF"
+    filename = os.path.basename(candidates[-1])
+    m = re.search(r"Wayar_SAT-(.+)\.pdf$", filename)
+    label = f"SAT {m.group(1)} (PDF)" if m else filename
+    return f"./memoria/sat/{filename}", label
+
+
 def build_payload():
     milestones_raw = fetch_all("milestones", {"state": "all"})
     issues_raw = [
@@ -182,9 +208,14 @@ def build_payload():
     total = len(issues_raw)
     closed = sum(1 for i in issues_raw if i["state"] == "closed")
 
+    sat_pdf_href, sat_pdf_label = detect_latest_sat_pdf()
     return {
         "repo": f"{REPO_OWNER}/{REPO_NAME}",
         "repoUrl": f"https://github.com/{REPO_OWNER}/{REPO_NAME}",
+        "satPdfHref": sat_pdf_href,
+        "satPdfLabel": sat_pdf_label,
+        "satDriveUrl": SAT_DRIVE_DOC_URL,
+        "piDriveUrl": PI_DRIVE_FOLDER_URL,
         "generatedAt": datetime.now().strftime("%d/%m/%Y %H:%M"),
         "stats": {"total": total, "closed": closed, "open": total - closed},
         "columns": GANTT_COLUMNS,
@@ -365,8 +396,11 @@ def render_html(payload):
       <div class="top-links">
         <a class="pill-link" id="link-issues" target="_blank" rel="noopener">GitHub Issues ↗</a>
         <a class="pill-link" id="link-milestones" target="_blank" rel="noopener">GitHub Milestones ↗</a>
-        <a class="pill-link" href="./memoria/sat/Wayar_SAT-V1.2.pdf" target="_blank">SAT PDF ↗</a>
-        <a class="pill-link" href="./investigacion/README.md">Investigación</a>
+        <a class="pill-link" id="link-sat-pdf" target="_blank" rel="noopener">SAT PDF ↗</a>
+        <a class="pill-link" id="link-sat-drive" target="_blank" rel="noopener">SAT (Google Docs) ↗</a>
+        <a class="pill-link" id="link-pi-drive" target="_blank" rel="noopener">Carpeta Drive ↗</a>
+        <a class="pill-link" id="link-inv" target="_blank" rel="noopener">Investigación ↗</a>
+        <a class="pill-link" id="link-bib" target="_blank" rel="noopener">Bibliografía ↗</a>
       </div>
     </header>
 
@@ -409,6 +443,13 @@ def render_html(payload):
     document.getElementById("gen-at").textContent = DATA.generatedAt;
     document.getElementById("link-issues").href = DATA.repoUrl + "/issues";
     document.getElementById("link-milestones").href = DATA.repoUrl + "/milestones";
+    const satPdfEl = document.getElementById("link-sat-pdf");
+    satPdfEl.href = DATA.satPdfHref;
+    satPdfEl.textContent = DATA.satPdfLabel + " ↗";
+    document.getElementById("link-sat-drive").href = DATA.satDriveUrl;
+    document.getElementById("link-pi-drive").href = DATA.piDriveUrl;
+    document.getElementById("link-inv").href = DATA.repoUrl + "/tree/main/docs/investigacion";
+    document.getElementById("link-bib").href = DATA.repoUrl + "/tree/main/docs/bibliografia";
 
     const stageSelect = document.getElementById("filter-stage");
     DATA.stages.forEach(s => {{
