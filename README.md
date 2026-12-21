@@ -26,6 +26,8 @@ Diseño, implementación y evaluación de un Sistema de Gestión de Baterías (B
 
 **En curso** — Milestone actual: *M1 — SOA y documentación inicial* (ver [Planning.xlsx](docs/memoria/sat/Planning.xlsx) y [Wayar_SAT-V1.2.pdf](docs/memoria/sat/Wayar_SAT-V1.2.pdf))
 
+**Planning interactiva (GitHub Pages):** https://jwayar.github.io/BMS-LiIon-PI/
+
 ---
 
 ## Estructura del repositorio
